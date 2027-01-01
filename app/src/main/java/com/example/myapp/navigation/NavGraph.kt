@@ -5,16 +5,18 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import com.example.myapp.di.PlatformContainer
 import com.example.myapp.features.auth.presentation.ForgotPasswordScreen
-import com.example.myapp.features.auth.presentation.LoginScreen
-import com.example.myapp.features.auth.presentation.SignUpScreen
+import com.example.myapp.features.auth.presentation.LoginRoute
+import com.example.myapp.features.auth.presentation.SignUpRoute
 import com.example.myapp.features.home.presentation.HomeScreen
 
 @Composable
 fun NavGraph(
     navController: NavHostController,
     modifier: Modifier = Modifier,
-    startDestination: String = Screen.Login.route
+    startDestination: String = Screen.Login.route,
+    platformContainer: PlatformContainer? = null
 ) {
     NavHost(
         navController = navController,
@@ -22,7 +24,8 @@ fun NavGraph(
         modifier = modifier
     ) {
         composable(Screen.Login.route) {
-            LoginScreen(
+            LoginRoute(
+                viewModelFactory = platformContainer?.authViewModelFactory,
                 onLoginSuccess = {
                     navController.navigate(Screen.Home.route) {
                         popUpTo(Screen.Login.route) { inclusive = true }
@@ -38,7 +41,8 @@ fun NavGraph(
         }
 
         composable(Screen.SignUp.route) {
-            SignUpScreen(
+            SignUpRoute(
+                viewModelFactory = platformContainer?.authViewModelFactory,
                 onSignUpSuccess = {
                     navController.navigate(Screen.Home.route) {
                         popUpTo(Screen.SignUp.route) { inclusive = true }
@@ -52,6 +56,7 @@ fun NavGraph(
 
         composable(Screen.ForgotPassword.route) {
             ForgotPasswordScreen(
+                viewModelFactory = platformContainer?.authViewModelFactory,
                 onResetRequested = {
                     navController.popBackStack()
                 },
@@ -63,6 +68,7 @@ fun NavGraph(
 
         composable(Screen.Home.route) {
             HomeScreen(
+                networkMonitor = platformContainer?.networkMonitor,
                 onSignOut = {
                     navController.navigate(Screen.Login.route) {
                         popUpTo(Screen.Home.route) { inclusive = true }

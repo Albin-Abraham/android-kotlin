@@ -1,4 +1,5 @@
 pluginManagement {
+    includeBuild("build-logic")
     repositories {
         google {
             content {
@@ -21,4 +22,13 @@ dependencyResolutionManagement {
 
 rootProject.name = "MyApp"
 include(":app")
+include(":platform-foundation")
+include(":platform-core:runtime")
+include(":platform-core:routing")
+include(":platform-core:navigation")
+include(":platform-core:viewport")
+include(":platform-core:form")
+include(":infrastructure:core")
+include(":dev-tools:policy-engine")
+include(":dev-tools:quality-gates")
  
