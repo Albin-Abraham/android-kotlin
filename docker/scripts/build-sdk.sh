@@ -7,9 +7,15 @@ GIT_SHA="$(git rev-parse --short HEAD 2>/dev/null || echo 'local')"
 GRADLE_CACHE_VOL="${GRADLE_CACHE_VOL:-zenos-gradle-cache}"
 ARTIFACTS_DIR="${ARTIFACTS_DIR:-artifacts/build-sdk}"
 
+LABEL_ARGS=()
+if [[ -n "${GITHUB_REPOSITORY:-}" ]]; then
+  LABEL_ARGS+=(--label "org.opencontainers.image.source=${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY}")
+fi
+
 echo "Building ${IMAGE_NAME}:${COMPILE_SDK} (sha=${GIT_SHA})..."
 docker build \
   --build-arg "COMPILE_SDK=${COMPILE_SDK}" \
+  "${LABEL_ARGS[@]}" \
   -t "${IMAGE_NAME}:${COMPILE_SDK}" \
   -t "${IMAGE_NAME}:${GIT_SHA}" \
   -f docker/build-environments/Dockerfile.android .
