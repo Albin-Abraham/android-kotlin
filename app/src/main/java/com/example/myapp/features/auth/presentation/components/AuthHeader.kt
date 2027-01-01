@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -22,6 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.myapp.core.ui.surface.AppSurface
 import com.example.myapp.core.ui.surface.SurfaceTier
+import com.example.myapp.core.ui.theme.AppIcons
 import com.example.myapp.core.ui.theme.alpha
 import com.example.myapp.core.ui.theme.elevations
 import com.example.myapp.core.ui.theme.iconSizes
@@ -36,7 +35,7 @@ fun AuthHeader(
     title: String,
     subtitle: String,
     modifier: Modifier = Modifier,
-    icon: ImageVector = Icons.Default.Lock,
+    icon: ImageVector = AppIcons.Lock,
     iconContentDescription: String? = null
 ) {
     val spacing = MaterialTheme.spacing

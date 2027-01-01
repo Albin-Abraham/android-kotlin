@@ -4,8 +4,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.myapp.di.PlatformContainer
 
 /**
  * Stateful Login Route integrating [AuthViewModel], lifecycle-aware state collection,
@@ -17,7 +20,10 @@ fun LoginRoute(
     onNavigateToSignUp: () -> Unit,
     onNavigateToForgotPassword: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: AuthViewModel = viewModel()
+    viewModelFactory: ViewModelProvider.Factory? = null,
+    viewModel: AuthViewModel = viewModel(
+        factory = viewModelFactory ?: PlatformContainer(LocalContext.current).authViewModelFactory
+    )
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 

@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -21,8 +19,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.myapp.di.PlatformContainer
 import com.example.myapp.core.ui.components.common.AppButton
 import com.example.myapp.core.ui.components.common.AppButtonVariant
 import com.example.myapp.core.ui.components.form.DynamicForm
@@ -32,6 +33,7 @@ import com.example.myapp.features.auth.presentation.components.AuthCard
 import com.example.myapp.features.auth.presentation.components.AuthErrorBanner
 import com.example.myapp.features.auth.presentation.components.AuthFooter
 import com.example.myapp.features.auth.presentation.components.AuthHeader
+import com.example.myapp.core.ui.theme.AppIcons
 import com.example.myapp.core.ui.theme.spacing
 
 /**
@@ -42,13 +44,18 @@ fun SignUpRoute(
     onSignUpSuccess: () -> Unit,
     onNavigateToLogin: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: AuthViewModel = viewModel()
+    viewModelFactory: ViewModelProvider.Factory? = null,
+    viewModel: AuthViewModel = viewModel(
+        factory = viewModelFactory ?: PlatformContainer(LocalContext.current).authViewModelFactory
+    )
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
-    LaunchedEffect(state.isActionSuccess) {
-        if (state.isActionSuccess && state.authenticatedUser != null) {
-            onSignUpSuccess()
+    LaunchedEffect(viewModel) {
+        viewModel.effects.collect { effect ->
+            if (effect is AuthEffect.NavigateToHome) {
+                onSignUpSuccess()
+            }
         }
     }
 
@@ -115,7 +122,7 @@ fun SignUpScreen(
                     AuthHeader(
                         title = "Join Us Today",
                         subtitle = "Enter your details to create an account",
-                        icon = Icons.Default.PersonAdd,
+                        icon = AppIcons.PersonAdd,
                         iconContentDescription = "Account creation badge"
                     )
 

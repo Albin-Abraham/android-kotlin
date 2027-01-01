@@ -4,8 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.LockReset
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -13,13 +11,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.myapp.di.PlatformContainer
 import com.example.myapp.core.ui.components.common.AppButton
 import com.example.myapp.core.ui.components.common.AppButtonVariant
 import com.example.myapp.core.ui.components.form.DynamicForm
 import com.example.myapp.core.ui.layouts.AppScaffold
 import com.example.myapp.core.ui.layouts.AppTopBar
+import com.example.myapp.core.ui.theme.AppIcons
 import com.example.myapp.core.ui.theme.spacing
 import com.example.myapp.features.auth.presentation.components.AuthCard
 import com.example.myapp.features.auth.presentation.components.AuthErrorBanner
@@ -34,14 +36,19 @@ fun ForgotPasswordScreen(
     onResetRequested: () -> Unit,
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: AuthViewModel = viewModel()
+    viewModelFactory: ViewModelProvider.Factory? = null,
+    viewModel: AuthViewModel = viewModel(
+        factory = viewModelFactory ?: PlatformContainer(LocalContext.current).authViewModelFactory
+    )
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val spacing = MaterialTheme.spacing
 
-    LaunchedEffect(state.isActionSuccess) {
-        if (state.isActionSuccess) {
-            onResetRequested()
+    LaunchedEffect(viewModel) {
+        viewModel.effects.collect { effect ->
+            if (effect is AuthEffect.ShowToast) {
+                onResetRequested()
+            }
         }
     }
 
@@ -82,7 +89,7 @@ fun ForgotPasswordScreen(
                     AuthHeader(
                         title = "Password Recovery",
                         subtitle = "Enter your registered email to receive reset instructions",
-                        icon = Icons.Default.LockReset,
+                        icon = AppIcons.LockReset,
                         iconContentDescription = "Reset password badge"
                     )
 

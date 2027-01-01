@@ -1,0 +1,15 @@
+.git
+.gitignore
+**/build/
+**/.gradle/
+**/test-results/
+**/reports/
+artifacts/
+.idea/
+*.apk
+*.aab
+*.iml
+.DS_Store
+local.properties
+.env
+.env.local

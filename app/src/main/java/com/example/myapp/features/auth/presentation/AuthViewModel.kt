@@ -5,9 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.myapp.core.domain.form.FieldIconType
 import com.example.myapp.core.domain.form.FormFieldDescriptor
 import com.example.myapp.core.domain.validation.Validators
-import com.example.myapp.features.auth.data.repository.AuthRepositoryImpl
 import com.example.myapp.features.auth.domain.model.AuthCredentials
-import com.example.myapp.features.auth.domain.repository.AuthRepository
 import com.example.myapp.features.auth.domain.usecase.BiometricLoginUseCase
 import com.example.myapp.features.auth.domain.usecase.LoginUseCase
 import com.example.myapp.features.auth.domain.usecase.RegisterUseCase
@@ -33,14 +31,6 @@ class AuthViewModel(
     private val biometricLoginUseCase: BiometricLoginUseCase
 ) : ViewModel() {
 
-    // Default constructor for standard ViewModelProvider.Factory / viewModel() invocation
-    constructor(authRepository: AuthRepository = AuthRepositoryImpl()) : this(
-        loginUseCase = LoginUseCase(authRepository),
-        registerUseCase = RegisterUseCase(authRepository),
-        requestPasswordResetUseCase = RequestPasswordResetUseCase(authRepository),
-        biometricLoginUseCase = BiometricLoginUseCase(authRepository)
-    )
-
     private val _uiState = MutableStateFlow(AuthUiState())
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
 
@@ -50,14 +40,14 @@ class AuthViewModel(
     // 1. Config-Driven Login Schema
     val loginSchema: List<FormFieldDescriptor> = listOf(
         FormFieldDescriptor.Text(
-            key = "username",
+            key = AuthFieldKeys.USERNAME,
             label = "Username",
             placeholder = "Enter your username",
             iconType = FieldIconType.PERSON,
             validators = listOf(Validators.required("Username cannot be empty"))
         ),
         FormFieldDescriptor.Text(
-            key = "password",
+            key = AuthFieldKeys.PASSWORD,
             label = "Password",
             placeholder = "Enter your password",
             iconType = FieldIconType.LOCK,
@@ -72,21 +62,21 @@ class AuthViewModel(
     // 2. Config-Driven Sign-Up Schema
     val signUpSchema: List<FormFieldDescriptor> = listOf(
         FormFieldDescriptor.Text(
-            key = "username",
+            key = AuthFieldKeys.USERNAME,
             label = "Username",
             placeholder = "Choose a username",
             iconType = FieldIconType.PERSON,
             validators = listOf(Validators.required())
         ),
         FormFieldDescriptor.Text(
-            key = "email",
+            key = AuthFieldKeys.EMAIL,
             label = "Email Address",
             placeholder = "you@example.com",
             iconType = FieldIconType.EMAIL,
             validators = listOf(Validators.required(), Validators.email())
         ),
         FormFieldDescriptor.Text(
-            key = "password",
+            key = AuthFieldKeys.PASSWORD,
             label = "Password",
             placeholder = "Create a password",
             iconType = FieldIconType.LOCK,
@@ -94,7 +84,7 @@ class AuthViewModel(
             validators = listOf(Validators.required(), Validators.minLength(6))
         ),
         FormFieldDescriptor.Checkbox(
-            key = "terms",
+            key = AuthFieldKeys.TERMS,
             label = "I agree to the Terms of Service & Privacy Policy",
             description = "You must accept our terms to create an enterprise account."
         )
@@ -103,7 +93,7 @@ class AuthViewModel(
     // 3. Config-Driven Forgot Password Schema
     val forgotPasswordSchema: List<FormFieldDescriptor> = listOf(
         FormFieldDescriptor.Text(
-            key = "email",
+            key = AuthFieldKeys.EMAIL,
             label = "Registered Email",
             placeholder = "name@domain.com",
             iconType = FieldIconType.EMAIL,
@@ -159,8 +149,8 @@ class AuthViewModel(
     private fun handleLogin() {
         if (!validateSchema(loginSchema)) return
 
-        val username = (_uiState.value.formValues["username"] as? String).orEmpty()
-        val password = (_uiState.value.formValues["password"] as? String).orEmpty()
+        val username = (_uiState.value.formValues[AuthFieldKeys.USERNAME] as? String).orEmpty()
+        val password = (_uiState.value.formValues[AuthFieldKeys.PASSWORD] as? String).orEmpty()
 
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
@@ -200,10 +190,10 @@ class AuthViewModel(
     private fun handleSignUp() {
         if (!validateSchema(signUpSchema)) return
 
-        val username = (_uiState.value.formValues["username"] as? String).orEmpty()
-        val email = (_uiState.value.formValues["email"] as? String).orEmpty()
-        val password = (_uiState.value.formValues["password"] as? String).orEmpty()
-        val acceptedTerms = (_uiState.value.formValues["terms"] as? Boolean) ?: false
+        val username = (_uiState.value.formValues[AuthFieldKeys.USERNAME] as? String).orEmpty()
+        val email = (_uiState.value.formValues[AuthFieldKeys.EMAIL] as? String).orEmpty()
+        val password = (_uiState.value.formValues[AuthFieldKeys.PASSWORD] as? String).orEmpty()
+        val acceptedTerms = (_uiState.value.formValues[AuthFieldKeys.TERMS] as? Boolean) ?: false
 
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
@@ -228,7 +218,7 @@ class AuthViewModel(
     private fun handleForgotPassword() {
         if (!validateSchema(forgotPasswordSchema)) return
 
-        val email = (_uiState.value.formValues["email"] as? String).orEmpty()
+        val email = (_uiState.value.formValues[AuthFieldKeys.EMAIL] as? String).orEmpty()
 
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }

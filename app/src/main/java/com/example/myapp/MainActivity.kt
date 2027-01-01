@@ -6,10 +6,12 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.rememberNavController
 import com.example.myapp.core.ui.theme.MyAppTheme
+import com.example.myapp.di.PlatformContainer
 import com.example.myapp.navigation.NavGraph
 
 class MainActivity : ComponentActivity() {
@@ -29,11 +31,13 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             MyAppTheme {
+                val platformContainer = remember { PlatformContainer(applicationContext) }
                 val navController = rememberNavController()
                 val startDestination by mainViewModel.startDestination.collectAsStateWithLifecycle()
                 NavGraph(
                     navController = navController,
-                    startDestination = startDestination
+                    startDestination = startDestination,
+                    platformContainer = platformContainer
                 )
             }
         }

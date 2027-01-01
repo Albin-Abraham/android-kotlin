@@ -9,27 +9,19 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Phone
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.input.*
 import androidx.compose.ui.unit.dp
 import com.example.myapp.core.domain.form.FieldIconType
 import com.example.myapp.core.domain.form.FormFieldDescriptor
+import com.example.myapp.core.ui.theme.AppIcons
 import com.example.myapp.core.ui.theme.spacing
+import com.example.myapp.platform.core.form.*
 
 /**
  * Premium Config-driven Material 3 Form Renderer.
@@ -104,7 +96,7 @@ fun DynamicForm(
                             {
                                 IconButton(onClick = { passwordVisible = !passwordVisible }) {
                                     Icon(
-                                        imageVector = if (passwordVisible) Icons.Filled.Visibility else Icons.Filled.VisibilityOff,
+                                        imageVector = if (passwordVisible) AppIcons.Visibility else AppIcons.VisibilityOff,
                                         contentDescription = if (passwordVisible) "Hide password" else "Show password",
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -259,10 +251,10 @@ fun DynamicForm(
 @Composable
 private fun getLeadingIcon(type: FieldIconType): (@Composable () -> Unit)? {
     return when (type) {
-        FieldIconType.PERSON -> { { Icon(Icons.Default.Person, contentDescription = null) } }
-        FieldIconType.EMAIL -> { { Icon(Icons.Default.Email, contentDescription = null) } }
-        FieldIconType.LOCK -> { { Icon(Icons.Default.Lock, contentDescription = null) } }
-        FieldIconType.PHONE -> { { Icon(Icons.Default.Phone, contentDescription = null) } }
+        FieldIconType.PERSON -> { { Icon(AppIcons.Person, contentDescription = null) } }
+        FieldIconType.EMAIL -> { { Icon(AppIcons.Email, contentDescription = null) } }
+        FieldIconType.LOCK -> { { Icon(AppIcons.Lock, contentDescription = null) } }
+        FieldIconType.PHONE -> { { Icon(AppIcons.Phone, contentDescription = null) } }
         FieldIconType.NONE, FieldIconType.NUMBER -> null
     }
 }
@@ -311,5 +303,72 @@ private fun OptInSelectionDropdown(
                 )
             }
         }
+    }
+}
+
+/**
+ * UI Platform Form Presenter consuming Platform Core [FormSchema] & [FormState].
+ */
+@Composable
+fun PlatformFormPresenter(
+    schema: FormSchema,
+    formState: FormState,
+    onFieldValueChange: (name: String, value: Any?) -> Unit,
+    modifier: Modifier = Modifier,
+    onImeSubmit: (() -> Unit)? = null
+) {
+    val visibleDescriptors = remember(schema, formState.fields) {
+        schema.fields
+            .filter { def -> formState.fields[def.name]?.isVisible ?: true }
+            .map { def -> def.toDescriptor() }
+    }
+
+    DynamicForm(
+        fields = visibleDescriptors,
+        formValues = formState.values,
+        fieldErrors = formState.errors,
+        onFieldValueChange = onFieldValueChange,
+        modifier = modifier,
+        onImeSubmit = onImeSubmit
+    )
+}
+
+private fun FieldDefinition.toDescriptor(): FormFieldDescriptor {
+    val iconType = when (metadata.iconHint?.uppercase()) {
+        "PERSON" -> FieldIconType.PERSON
+        "EMAIL" -> FieldIconType.EMAIL
+        "LOCK" -> FieldIconType.LOCK
+        "PHONE" -> FieldIconType.PHONE
+        "NUMBER" -> FieldIconType.NUMBER
+        else -> FieldIconType.NONE
+    }
+    return when (type) {
+        FieldType.TEXT, FieldType.DATE -> FormFieldDescriptor.Text(
+            key = name,
+            label = metadata.label,
+            placeholder = metadata.placeholder,
+            isPassword = metadata.isSecret,
+            iconType = iconType,
+            maxLines = metadata.maxLines,
+            isRequired = required
+        )
+        FieldType.INTEGER, FieldType.DECIMAL -> FormFieldDescriptor.Number(
+            key = name,
+            label = metadata.label,
+            iconType = iconType,
+            isRequired = required
+        )
+        FieldType.BOOLEAN -> FormFieldDescriptor.Checkbox(
+            key = name,
+            label = metadata.label,
+            description = metadata.description,
+            isRequired = required
+        )
+        FieldType.SELECTION -> FormFieldDescriptor.Selection(
+            key = name,
+            label = metadata.label,
+            options = metadata.options,
+            isRequired = required
+        )
     }
 }

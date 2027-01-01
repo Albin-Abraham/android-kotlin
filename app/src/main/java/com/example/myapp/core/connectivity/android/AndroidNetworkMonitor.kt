@@ -5,9 +5,9 @@ import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
-import com.example.myapp.core.connectivity.contracts.BackendHealth
-import com.example.myapp.core.connectivity.contracts.ConnectivityState
-import com.example.myapp.core.connectivity.contracts.NetworkMonitor
+import com.example.myapp.infrastructure.network.BackendHealth
+import com.example.myapp.infrastructure.network.ConnectivityState
+import com.example.myapp.infrastructure.network.NetworkMonitor
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow

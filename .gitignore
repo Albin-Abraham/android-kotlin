@@ -1,15 +1,30 @@
-*.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
+# Gradle & Build Outputs (multi-module KMP)
+**/build/
+**/.gradle/
+build/
+.gradle/
 /captures
 .externalNativeBuild
 .cxx
+
+# Test Reports & Coverage Outputs
+**/test-results/
+**/reports/
+*.exec
+*.ec
+
+# Build & SDK Artifacts
+artifacts/
+*.apk
+*.aab
+
+# Local Development & Secrets
 local.properties
+.env
+.env.local
+docker/**/.env
+
+# IDE & OS Files
+*.iml
+.idea/
+.DS_Store

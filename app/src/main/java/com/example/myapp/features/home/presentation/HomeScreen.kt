@@ -6,17 +6,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ExitToApp
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Dashboard
-import androidx.compose.material.icons.filled.Hub
-import androidx.compose.material.icons.filled.Layers
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -28,19 +17,14 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.myapp.core.ui.layouts.AppBottomBar
-import com.example.myapp.core.ui.layouts.AppColumn
-import com.example.myapp.core.ui.layouts.AppRow
-import com.example.myapp.core.ui.layouts.AppScaffold
-import com.example.myapp.core.ui.layouts.AppTopBar
-import com.example.myapp.core.ui.layouts.BottomNavItem
-import com.example.myapp.core.ui.layouts.rememberBottomBarScrollBehavior
+import com.example.myapp.core.connectivity.android.AndroidNetworkMonitor
+import com.example.myapp.core.ui.layouts.*
 import com.example.myapp.core.ui.motion.bounceClick
-import com.example.myapp.core.ui.network.LiveNetworkMonitor
 import com.example.myapp.core.ui.network.OfflineSyncBanner
-import com.example.myapp.core.ui.surface.AppSurface
-import com.example.myapp.core.ui.surface.SurfaceTier
+import com.example.myapp.core.ui.surface.*
+import com.example.myapp.core.ui.theme.AppIcons
 import com.example.myapp.core.ui.theme.spacing
+import com.example.myapp.infrastructure.network.NetworkMonitor
 
 /**
  * Production-ready Enterprise Dashboard screen.
@@ -50,31 +34,34 @@ import com.example.myapp.core.ui.theme.spacing
 @Composable
 fun HomeScreen(
     onSignOut: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    networkMonitor: NetworkMonitor? = null
 ) {
     val context = LocalContext.current
     val spacing = MaterialTheme.spacing
-    var currentTab by remember { mutableStateOf("dashboard") }
+    var currentTab by remember { mutableStateOf(HomeTabs.DASHBOARD) }
     val scrollBehavior = rememberBottomBarScrollBehavior()
 
-    val networkMonitor = remember { LiveNetworkMonitor(context) }
-    val isOnline by networkMonitor.isOnline.collectAsState(initial = true)
+    val resolvedNetworkMonitor = remember(networkMonitor, context) {
+        networkMonitor ?: AndroidNetworkMonitor(context.applicationContext)
+    }
+    val isOnline by resolvedNetworkMonitor.isOnline.collectAsState(initial = true)
 
     val navItems = listOf(
         BottomNavItem(
-            route = "dashboard",
+            route = HomeTabs.DASHBOARD,
             title = "Dashboard",
-            icon = Icons.Default.Dashboard
+            icon = AppIcons.Dashboard
         ),
         BottomNavItem(
-            route = "profile",
+            route = HomeTabs.PROFILE,
             title = "Profile",
-            icon = Icons.Default.Person
+            icon = AppIcons.Person
         ),
         BottomNavItem(
-            route = "settings",
+            route = HomeTabs.SETTINGS,
             title = "Settings",
-            icon = Icons.Default.Settings
+            icon = AppIcons.Settings
         )
     )
 
@@ -82,8 +69,8 @@ fun HomeScreen(
         topBar = {
             AppTopBar(
                 title = when (currentTab) {
-                    "profile" -> "My Profile"
-                    "settings" -> "Settings"
+                    HomeTabs.PROFILE -> "My Profile"
+                    HomeTabs.SETTINGS -> "Settings"
                     else -> "Enterprise Dashboard"
                 },
                 actions = {
@@ -94,7 +81,7 @@ fun HomeScreen(
                             .semantics { contentDescription = "Sign out of account" }
                     ) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ExitToApp,
+                            imageVector = AppIcons.SignOut,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.error
                         )
@@ -157,7 +144,7 @@ fun HomeScreen(
                                 .background(MaterialTheme.colorScheme.primaryContainer)
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Hub,
+                                imageVector = AppIcons.Hub,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.size(24.dp)
@@ -175,19 +162,19 @@ fun HomeScreen(
                 MetricCard(
                     title = "Tokens Active",
                     value = "14 / 14",
-                    icon = Icons.Default.Layers,
+                    icon = AppIcons.Layers,
                     modifier = Modifier.weight(1f)
                 )
                 MetricCard(
                     title = "Security Score",
                     value = "100%",
-                    icon = Icons.Default.Security,
+                    icon = AppIcons.Security,
                     modifier = Modifier.weight(1f)
                 )
                 MetricCard(
                     title = "FPS / P99",
                     value = "60 fps",
-                    icon = Icons.Default.Speed,
+                    icon = AppIcons.Speed,
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -231,7 +218,7 @@ fun HomeScreen(
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Default.CheckCircle,
+                                imageVector = AppIcons.CheckCircle,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(14.dp)
@@ -261,13 +248,13 @@ fun HomeScreen(
                 QuickModuleTile(
                     title = "Authentication",
                     subtitle = "MFA & Biometrics",
-                    icon = Icons.Default.Lock,
+                    icon = AppIcons.Lock,
                     modifier = Modifier.weight(1f)
                 )
                 QuickModuleTile(
                     title = "Design Studio",
                     subtitle = "Token Inspector",
-                    icon = Icons.Default.Layers,
+                    icon = AppIcons.Layers,
                     modifier = Modifier.weight(1f)
                 )
             }

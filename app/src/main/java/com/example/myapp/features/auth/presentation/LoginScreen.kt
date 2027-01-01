@@ -4,8 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -18,6 +16,7 @@ import com.example.myapp.core.ui.components.common.AppButtonVariant
 import com.example.myapp.core.ui.components.form.DynamicForm
 import com.example.myapp.core.ui.layouts.AppScaffold
 import com.example.myapp.core.ui.layouts.AppTopBar
+import com.example.myapp.core.ui.theme.AppIcons
 import com.example.myapp.core.ui.theme.spacing
 import com.example.myapp.features.auth.presentation.components.AuthCard
 import com.example.myapp.features.auth.presentation.components.AuthErrorBanner
@@ -77,7 +76,7 @@ fun LoginScreen(
                     AuthHeader(
                         title = "Welcome Back",
                         subtitle = "Sign in to access your secure account",
-                        icon = Icons.Default.Lock,
+                        icon = AppIcons.Lock,
                         iconContentDescription = "Login security badge"
                     )
 
