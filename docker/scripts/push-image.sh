@@ -6,8 +6,8 @@ if [[ "${1:-}" == "--dry-run" ]]; then
   DRY_RUN=true
 fi
 
-DOCKER_REGISTRY="${DOCKER_REGISTRY:-registry.local}"
-IMAGE_NAME="${IMAGE_NAME:-zenos-android-sdk}"
+DOCKER_REGISTRY="$(printf '%s' "${DOCKER_REGISTRY:-registry.local}" | tr '[:upper:]' '[:lower:]')"
+IMAGE_NAME="$(printf '%s' "${IMAGE_NAME:-zenos-android-sdk}" | tr '[:upper:]' '[:lower:]')"
 IMAGE_TAG="${IMAGE_TAG:-36}"
 SOURCE_IMAGE="${IMAGE_NAME}:${IMAGE_TAG}"
 TARGET_IMAGE="${DOCKER_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}"
